@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: UI - install, type-check, test, build
+        working-directory: ui
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Engine, bench and server - build and test (no API key needed)
+        run: ./mvnw -B verify
+
+      - name: Benchmark smoke run (quick mode, checks determinism and replay)
+        run: scripts/bench.sh --quick
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-results-quick
+          path: bench-results/results-quick.json
