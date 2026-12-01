@@ -10,3 +10,6 @@ ui/dist/
 bench-results/raw/
 .env
 bench-results/results-quick.json
+server/src/main/resources/static/
+.claude/
+*.tsbuildinfo

@@ -145,12 +145,8 @@ public class EngineService {
 
     public EngineStats stats() {
         return read(e -> {
-            long bytes;
-            try {
-                bytes = Files.size(journalPath);
-            } catch (IOException ex) {
-                bytes = -1;
-            }
+            // logical size: header + fixed 64-byte records (the mapped file is pre-extended by a segment)
+            long bytes = 64 + e.lastSequence() * 64;
             return new EngineStats(e.partitions(), e.lastSequence(), e.contractUpdates(), e.rejected(),
                     e.processedPerPartition(), e.latency(), StateDigest.hex(e.digest()), bytes);
         });
