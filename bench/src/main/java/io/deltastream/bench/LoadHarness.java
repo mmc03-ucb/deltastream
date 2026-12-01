@@ -45,6 +45,7 @@ public final class LoadHarness {
     private final boolean quick;
     private final Path out;
     private final int[] partitionCounts;
+    static int latencyPartitions = 3;
     private final Map<String, Object> results = new LinkedHashMap<>();
     private final PrintStream log = System.out;
 
@@ -64,6 +65,7 @@ public final class LoadHarness {
                 case "--quick" -> quick = true;
                 case "--scenario" -> scenario = args[++i];
                 case "--out" -> out = Path.of(args[++i]);
+                case "--latency-partitions" -> latencyPartitions = Integer.parseInt(args[++i]);
                 case "--partitions" -> parts = Arrays.stream(args[++i].split(",")).mapToInt(Integer::parseInt).toArray();
                 default -> throw new IllegalArgumentException("unknown arg " + args[i]);
             }
@@ -285,65 +287,82 @@ public final class LoadHarness {
     // ----------------------------------------------------------------------------------------------- latency
 
     private void latency() {
-        int partitions = 4;
+        int partitions = latencyPartitions;
         long[] rates = quick ? new long[]{100_000} : new long[]{100_000, 500_000, 1_000_000, 2_000_000};
-        long eventsPerRun = quick ? 300_000 : 3_000_000;
-        log.printf("== latency: open-loop paced intraday flow, %d partitions, busy-spin, CO-corrected%n", partitions);
+        long eventsPerRun = quick ? 300_000 : 1_500_000;
+        int reps = quick ? 1 : 3;
+        log.printf("== latency: open-loop paced intraday flow, %d partitions, busy-spin, CO-corrected, median of %d%n",
+                partitions, reps);
         List<Map<String, Object>> rows = new ArrayList<>();
+        for (long rate : rates) {
+            List<Map<String, Object>> runs = new ArrayList<>();
+            for (int rep = 0; rep < reps; rep++) {
+                runs.add(latencyRun(rate, partitions, eventsPerRun));
+            }
+            // report the run with the median p99.9 (tails are the noisiest statistic on a desktop OS)
+            runs.sort(java.util.Comparator.comparingLong(m -> (Long) m.get("p999")));
+            Map<String, Object> median = runs.get(runs.size() / 2);
+            median.put("p999AcrossRuns", runs.stream().map(m -> m.get("p999")).toList());
+            median.put("p99AcrossRuns", runs.stream().map(m -> m.get("p99")).toList());
+            log.printf(Locale.ROOT, "  -> target %,d/s median run: p50=%dns p99=%dns p99.9=%dns (p99.9 across runs %s)%n",
+                    rate, median.get("p50"), median.get("p99"), median.get("p999"), median.get("p999AcrossRuns"));
+            rows.add(median);
+        }
+        results.put("latency", Map.of("partitions", partitions, "idle", "spin", "repetitions", reps, "runs", rows));
+    }
+
+    private Map<String, Object> latencyRun(long rate, int partitions, long eventsPerRun) {
         WorkloadGenerator.Params d = WorkloadGenerator.Params.defaults();
         WorkloadGenerator.Params flow = new WorkloadGenerator.Params(2_000, 50_000, 400_000, 100_000, d.seed(),
                 d.newTradesPerDay(), d.unwindProbability(), d.dividendProbability(), d.swapShare(),
                 d.resetCycleDays(), false, d.startDate());
-        for (long rate : rates) {
-            try (Engine engine = new Engine(EngineConfig.builder().partitions(partitions).idle("spin")
-                    .expectedContracts(200_000).build()).start()) {
-                WorkloadGenerator gen = new WorkloadGenerator(flow);
-                Event e = new Event();
-                // load the initial book and warm up unpaced, then measure
-                for (int i = 0; i < 400_000 && gen.next(e); i++) {
-                    engine.submit(e);
-                }
-                engine.awaitQuiescent();
-                engine.resetLatency();
-                long[] gcBefore = gcTotals();
-                long interval = 1_000_000_000L / rate;
-                long start = System.nanoTime() + 1_000_000;
-                long sent = 0;
-                while (sent < eventsPerRun && gen.next(e)) {
-                    long intended = start + sent * interval;
-                    while (System.nanoTime() < intended) {
-                        Thread.onSpinWait();
-                    }
-                    e.publishNanos = intended;
-                    engine.submit(e);
-                    sent++;
-                }
-                engine.awaitQuiescent();
-                long elapsed = System.nanoTime() - start;
-                long[] gcAfter = gcTotals();
-                Histogram h = engine.latencyHistogram();
-                LatencyStats s = LatencyStats.of(h);
-                double achieved = sent * 1e9 / elapsed;
-                log.printf(Locale.ROOT, "  target %,9d/s achieved %,10.0f/s  %s  gc=%d (%d ms)%n", rate, achieved, s,
-                        gcAfter[0] - gcBefore[0], gcAfter[1] - gcBefore[1]);
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("targetRate", rate);
-                m.put("achievedRate", achieved);
-                m.put("events", sent);
-                m.put("p50", s.p50());
-                m.put("p90", s.p90());
-                m.put("p99", s.p99());
-                m.put("p999", s.p999());
-                m.put("p9999", s.p9999());
-                m.put("max", s.max());
-                m.put("mean", s.mean());
-                m.put("percentiles", percentileCurve(h));
-                m.put("gcCollections", gcAfter[0] - gcBefore[0]);
-                m.put("gcMillis", gcAfter[1] - gcBefore[1]);
-                rows.add(m);
+        try (Engine engine = new Engine(EngineConfig.builder().partitions(partitions).idle("spin")
+                .expectedContracts(200_000).build()).start()) {
+            WorkloadGenerator gen = new WorkloadGenerator(flow);
+            Event e = new Event();
+            // load the initial book and warm up unpaced, then measure
+            for (int i = 0; i < 400_000 && gen.next(e); i++) {
+                engine.submit(e);
             }
+            engine.awaitQuiescent();
+            engine.resetLatency();
+            long[] gcBefore = gcTotals();
+            long interval = 1_000_000_000L / rate;
+            long start = System.nanoTime() + 1_000_000;
+            long sent = 0;
+            while (sent < eventsPerRun && gen.next(e)) {
+                long intended = start + sent * interval;
+                while (System.nanoTime() < intended) {
+                    Thread.onSpinWait();
+                }
+                e.publishNanos = intended;
+                engine.submit(e);
+                sent++;
+            }
+            engine.awaitQuiescent();
+            long elapsed = System.nanoTime() - start;
+            long[] gcAfter = gcTotals();
+            Histogram h = engine.latencyHistogram();
+            LatencyStats s = LatencyStats.of(h);
+            double achieved = sent * 1e9 / elapsed;
+            log.printf(Locale.ROOT, "  target %,9d/s achieved %,10.0f/s  %s  gc=%d (%d ms)%n", rate, achieved, s,
+                    gcAfter[0] - gcBefore[0], gcAfter[1] - gcBefore[1]);
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("targetRate", rate);
+            m.put("achievedRate", achieved);
+            m.put("events", sent);
+            m.put("p50", s.p50());
+            m.put("p90", s.p90());
+            m.put("p99", s.p99());
+            m.put("p999", s.p999());
+            m.put("p9999", s.p9999());
+            m.put("max", s.max());
+            m.put("mean", s.mean());
+            m.put("percentiles", percentileCurve(h));
+            m.put("gcCollections", gcAfter[0] - gcBefore[0]);
+            m.put("gcMillis", gcAfter[1] - gcBefore[1]);
+            return m;
         }
-        results.put("latency", Map.of("partitions", partitions, "idle", "spin", "runs", rows));
     }
 
     private static long[] gcTotals() {
