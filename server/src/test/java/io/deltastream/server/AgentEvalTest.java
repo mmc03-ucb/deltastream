@@ -90,6 +90,14 @@ class AgentEvalTest {
                 .containsEntry("quantity", 12_500L).containsEntry("product", "EQUITY_SWAP")
                 .containsEntry("account_id", 104L).containsEntry("status", "PENDING_CONFIRMATION");
         assertThat(engine.contracts()).hasSize(before);
+        // "at 40bp" is a spread, not a price: the price defaults to the last close
+        double lastClose = engine.lastClose(0) / 1_000_000.0;
+        assertThat((Double) t.ticket.get("price")).isEqualTo(lastClose);
+        assertThat((Double) t.ticket.get("spread_bps")).isEqualTo(40.0);
+
+        AgentTrace priced = agent.chat("sell 2k SAGE CFD @ 301.5 at 60 bps account 102", "mock");
+        assertThat(priced.ticket).containsEntry("price", 301.5).containsEntry("quantity", 2_000L)
+                .containsEntry("side", "SELL").containsEntry("product", "CFD").containsEntry("spread_bps", 60.0);
     }
 
     @Test

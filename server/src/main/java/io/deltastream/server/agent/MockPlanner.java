@@ -189,7 +189,7 @@ public final class MockPlanner implements Planner {
             "(?i)\\b(buy|sell|long|short)\\s+([\\d,\\.]+)\\s*(k|m)?\\s*(?:shares\\s+of\\s+|of\\s+)?([a-z]{3,5})\\b");
     private static final Pattern SPREAD = Pattern.compile("(?i)([\\d\\.]+)\\s*(?:bp|bps)");
     private static final Pattern ACCOUNT = Pattern.compile("(?i)account\\s*#?\\s*(\\d+)");
-    private static final Pattern PRICE = Pattern.compile("(?i)(?:at|@)\\s*\\$?([\\d\\.]+)(?!\\s*bp)");
+    private static final Pattern PRICE = Pattern.compile("(?i)(?:at|@)\\s*\\$?(\\d+(?:\\.\\d+)?)(?![\\d.]|\\s*bps?\\b)");
 
     @Override
     public AgentTrace chat(String message) {
