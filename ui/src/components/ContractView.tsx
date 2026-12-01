@@ -93,7 +93,7 @@ export function ContractView({ id, version, onPick }: { id: number | null; versi
           <tbody>{flows.map((f, i) => (
             <tr key={i}><td className="num mono">{f.seq}</td><td>{f.date}</td><td>{f.type}</td><td className={`num ${signClass(f.amount)}`}>{fmtUsd(f.amount, true)}</td>
               <td className="num">{fmtInt(f.qty)}</td><td className="num">{f.price.toFixed(2)}</td><td className="num">{f.strike.toFixed(2)}</td>
-              <td className="num">{f.ratePct ? f.ratePct.toFixed(3) + '%' : ''}</td><td className="num">{f.days || ''}</td></tr>
+              <td className="num">{f.ratePct && f.type !== 'BOOKED' ? f.ratePct.toFixed(3) + '%' : ''}</td><td className="num">{f.days || ''}</td></tr>
           ))}</tbody>
         </table>
       </div>

@@ -43,7 +43,7 @@ export function Performance() {
 
       <div className="card">
         <h2>Latency by percentile at fixed offered load</h2>
-        <p className="desc">Submit → processed, measured from each event's intended send time so queueing is counted (no coordinated omission). Four partitions, busy-spin; intraday flow without EOD batches.</p>
+        <p className="desc">Submit → processed, measured from each event's intended send time so queueing is counted (no coordinated omission). {bench?.latency?.partitions ?? ''} busy-spin partitions; intraday flow without EOD batches; the median-p99.9 run of 3 is shown. No GCs ran in these runs except one 3 ms young collection; the multi-millisecond tails are OS scheduling stalls on a laptop without core isolation.</p>
         <div className="legend">{lat.map((r, i) => <span key={i}><span className="swatch" style={{ background: SERIES[i] }} />{fmtCompact(r.targetRate)} ev/s</span>)}</div>
         {lat.length > 0 && <LineChart ariaLabel="Latency percentile distribution" logX logY directLabels height={300}
           series={lat.slice(0, 4).map((r, i) => ({ name: fmtCompact(r.targetRate) + '/s', color: SERIES[i], points: r.percentiles.filter(([p]) => p >= 50 && p < 100).map(([p, v]) => ({ x: xOf(p), y: Math.max(v, 1) })) }))}

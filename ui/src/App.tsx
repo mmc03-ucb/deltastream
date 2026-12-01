@@ -23,7 +23,10 @@ export function App() {
   const refresh = useCallback(() => setVersion(v => v + 1), [])
 
   useEffect(() => { api.summary().then(setSummary).catch(() => setSummary(null)) }, [version])
-  useEffect(() => { location.hash = contractId && tab === 'contract' ? `contract/${contractId}` : tab }, [tab, contractId])
+  useEffect(() => {
+    if (location.hash.slice(1).split('/')[0] === tab && tab !== 'contract') return
+    location.hash = contractId && tab === 'contract' ? `contract/${contractId}` : tab
+  }, [tab, contractId])
   useEffect(() => {
     const onHash = () => {
       const [t, id] = location.hash.slice(1).split('/')

@@ -11,7 +11,11 @@ export function Breaks({ onChange, onOpen }: { onChange: () => void; onOpen: (id
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const load = () => api.breaks().then(setBreaks)
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    const deepLink = location.hash.split('/')[1] // #breaks/BRK-002 opens with that investigation
+    if (deepLink?.startsWith('BRK-')) investigate(deepLink)
+  }, [])
 
   const investigate = async (id: string) => {
     setSelected(id); setTrace(null); setBusy(id); setError('')

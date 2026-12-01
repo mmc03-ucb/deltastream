@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, type Trace } from '../api'
 import { fmtUsd } from '../format'
 
@@ -20,6 +20,8 @@ export function Assistant({ onBooked }: { onBooked: () => void }) {
     } catch (e) { setMsgs(m => [...m, { role: 'agent', text: String(e) }]) }
     setBusy(false)
   }
+
+  useEffect(() => { if (location.hash === '#assistant/demo') send(EXAMPLES[0]) }, [])
 
   const confirm = async (i: number) => {
     const t = msgs[i].trace?.ticket

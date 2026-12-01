@@ -13,3 +13,4 @@ bench-results/results-quick.json
 server/src/main/resources/static/
 .claude/
 *.tsbuildinfo
+bench-results/epsilon/
