@@ -1,0 +1,11 @@
+target/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+node_modules/
+ui/dist/
+*.journal
+/data/
+bench-results/raw/
+.env
