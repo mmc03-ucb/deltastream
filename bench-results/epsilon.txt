@@ -1,0 +1,7 @@
+deltastream load harness (full mode)
+{java=OpenJDK 64-Bit Server VM 21.0.13.1, os=Mac OS X aarch64, cpus=10, maxHeapMb=768, gc=[Epsilon Heap]}
+
+== allocation: steady-state lifecycle events (after the initial book is loaded)
+  partition threads allocated 104 bytes over 669,973 events / 20,387,546 contract updates (0.0002 bytes/event); sequencer thread 10,264 bytes
+
+wrote /Users/muqueetmc/Library/Application Support/Claude/scratch-workspaces/db6f230d-526a-4704-878b-7c4eaab92bb5/adfef3f2-a84e-4938-aa99-32c158b5b02e/scratch-2026-12-01-8204f7/deltastream/bench-results/epsilon/results.json

@@ -1,0 +1,446 @@
+{
+  "generatedAt": "2026-12-01T12:09:52.454527Z",
+  "environment": {
+    "java": "OpenJDK 64-Bit Server VM 21.0.13.1",
+    "os": "Mac OS X aarch64",
+    "cpus": 10,
+    "maxHeapMb": 4096,
+    "gc": [
+      "G1 Young Generation",
+      "G1 Concurrent GC",
+      "G1 Old Generation"
+    ]
+  },
+  "quick": false,
+  "throughput": {
+    "runs": [
+      {
+        "name": "inline (sequencer thread only)",
+        "partitions": 0,
+        "journal": false,
+        "events": 936106,
+        "contractUpdates": 26028901,
+        "millis": 615.518,
+        "eventsPerSec": 1520842.504,
+        "updatesPerSec": 42287795.359,
+        "digest": "5914c14c8bfd4a3c",
+        "digestMatchesBaseline": true
+      },
+      {
+        "name": "1 partition",
+        "partitions": 1,
+        "journal": false,
+        "events": 936106,
+        "contractUpdates": 26028901,
+        "millis": 597.432,
+        "eventsPerSec": 1566882.27,
+        "updatesPerSec": 43567954.358,
+        "digest": "5914c14c8bfd4a3c",
+        "digestMatchesBaseline": true
+      },
+      {
+        "name": "2 partitions",
+        "partitions": 2,
+        "journal": false,
+        "events": 936106,
+        "contractUpdates": 26028901,
+        "millis": 285.264,
+        "eventsPerSec": 3281539.835,
+        "updatesPerSec": 91244875.585,
+        "digest": "5914c14c8bfd4a3c",
+        "digestMatchesBaseline": true
+      },
+      {
+        "name": "4 partitions",
+        "partitions": 4,
+        "journal": false,
+        "events": 936106,
+        "contractUpdates": 26028901,
+        "millis": 153.855,
+        "eventsPerSec": 6084325.982,
+        "updatesPerSec": 169177762.593,
+        "digest": "5914c14c8bfd4a3c",
+        "digestMatchesBaseline": true
+      },
+      {
+        "name": "8 partitions",
+        "partitions": 8,
+        "journal": false,
+        "events": 936106,
+        "contractUpdates": 26028901,
+        "millis": 125.457,
+        "eventsPerSec": 7461566.067,
+        "updatesPerSec": 207472620.05,
+        "digest": "5914c14c8bfd4a3c",
+        "digestMatchesBaseline": true
+      },
+      {
+        "name": "4 partitions + mmap journal",
+        "partitions": 4,
+        "journal": true,
+        "events": 936106,
+        "contractUpdates": 26028901,
+        "millis": 166.099,
+        "eventsPerSec": 5635824.551,
+        "updatesPerSec": 156706953.373,
+        "digest": "5914c14c8bfd4a3c",
+        "digestMatchesBaseline": true
+      }
+    ],
+    "params": {
+      "instruments": 2000,
+      "initialContracts": 100000,
+      "businessDays": 120,
+      "newTradesPerDay": 400,
+      "unwindProbability": 0.01,
+      "swapShare": 0.7,
+      "resetCycleDays": 21
+    }
+  },
+  "journalBytes": 59910848,
+  "replay": {
+    "runs": [
+      {
+        "partitions": 1,
+        "events": 936106,
+        "millis": 606.789,
+        "eventsPerSec": 1542720.674,
+        "digest": "5914c14c8bfd4a3c"
+      },
+      {
+        "partitions": 8,
+        "events": 936106,
+        "millis": 124.902,
+        "eventsPerSec": 7494723.864,
+        "digest": "5914c14c8bfd4a3c"
+      }
+    ],
+    "matchesLive": true
+  },
+  "latency": {
+    "partitions": 3,
+    "repetitions": 3,
+    "idle": "spin",
+    "runs": [
+      {
+        "targetRate": 100000,
+        "achievedRate": 99999.927,
+        "events": 1500000,
+        "p50": 375,
+        "p90": 3083,
+        "p99": 5211,
+        "p999": 42239,
+        "p9999": 8175615,
+        "max": 11730943,
+        "mean": 4138.955,
+        "percentiles": [
+          [
+            0.0,
+            83
+          ],
+          [
+            25.0,
+            291
+          ],
+          [
+            50.0,
+            375
+          ],
+          [
+            75.0,
+            1333
+          ],
+          [
+            90.0,
+            3083
+          ],
+          [
+            95.0,
+            3917
+          ],
+          [
+            99.0,
+            5211
+          ],
+          [
+            99.5,
+            5751
+          ],
+          [
+            99.9,
+            42239
+          ],
+          [
+            99.95,
+            2269183
+          ],
+          [
+            99.99,
+            8175615
+          ],
+          [
+            99.999,
+            11345919
+          ],
+          [
+            100.0,
+            11730943
+          ]
+        ],
+        "gcCollections": 0,
+        "gcMillis": 0,
+        "p999AcrossRuns": [
+          7043,
+          42239,
+          8552447
+        ],
+        "p99AcrossRuns": [
+          5127,
+          5211,
+          6503
+        ]
+      },
+      {
+        "targetRate": 500000,
+        "achievedRate": 499999.75,
+        "events": 1500000,
+        "p50": 334,
+        "p90": 1250,
+        "p99": 2417,
+        "p999": 505599,
+        "p9999": 3033087,
+        "max": 3336191,
+        "mean": 2522.389,
+        "percentiles": [
+          [
+            0.0,
+            42
+          ],
+          [
+            25.0,
+            292
+          ],
+          [
+            50.0,
+            334
+          ],
+          [
+            75.0,
+            709
+          ],
+          [
+            90.0,
+            1250
+          ],
+          [
+            95.0,
+            1584
+          ],
+          [
+            99.0,
+            2417
+          ],
+          [
+            99.5,
+            2959
+          ],
+          [
+            99.9,
+            505599
+          ],
+          [
+            99.95,
+            1915903
+          ],
+          [
+            99.99,
+            3033087
+          ],
+          [
+            99.999,
+            3289087
+          ],
+          [
+            100.0,
+            3336191
+          ]
+        ],
+        "gcCollections": 1,
+        "gcMillis": 3,
+        "p999AcrossRuns": [
+          11503,
+          505599,
+          1953791
+        ],
+        "p99AcrossRuns": [
+          3793,
+          2417,
+          135167
+        ]
+      },
+      {
+        "targetRate": 1000000,
+        "achievedRate": 999996.333,
+        "events": 1500000,
+        "p50": 333,
+        "p90": 1750,
+        "p99": 58463,
+        "p999": 989183,
+        "p9999": 1558527,
+        "max": 1748991,
+        "mean": 3765.149,
+        "percentiles": [
+          [
+            0.0,
+            42
+          ],
+          [
+            25.0,
+            292
+          ],
+          [
+            50.0,
+            333
+          ],
+          [
+            75.0,
+            750
+          ],
+          [
+            90.0,
+            1750
+          ],
+          [
+            95.0,
+            2459
+          ],
+          [
+            99.0,
+            58463
+          ],
+          [
+            99.5,
+            112703
+          ],
+          [
+            99.9,
+            989183
+          ],
+          [
+            99.95,
+            1264639
+          ],
+          [
+            99.99,
+            1558527
+          ],
+          [
+            99.999,
+            1731583
+          ],
+          [
+            100.0,
+            1748991
+          ]
+        ],
+        "gcCollections": 0,
+        "gcMillis": 0,
+        "p999AcrossRuns": [
+          402943,
+          989183,
+          9764863
+        ],
+        "p99AcrossRuns": [
+          54975,
+          58463,
+          3543039
+        ]
+      },
+      {
+        "targetRate": 2000000,
+        "achievedRate": 1998924.688,
+        "events": 1500000,
+        "p50": 334,
+        "p90": 244607,
+        "p99": 894463,
+        "p999": 1522687,
+        "p9999": 1745919,
+        "max": 1861631,
+        "mean": 64435.36,
+        "percentiles": [
+          [
+            0.0,
+            42
+          ],
+          [
+            25.0,
+            250
+          ],
+          [
+            50.0,
+            334
+          ],
+          [
+            75.0,
+            917
+          ],
+          [
+            90.0,
+            244607
+          ],
+          [
+            95.0,
+            493567
+          ],
+          [
+            99.0,
+            894463
+          ],
+          [
+            99.5,
+            1105919
+          ],
+          [
+            99.9,
+            1522687
+          ],
+          [
+            99.95,
+            1623039
+          ],
+          [
+            99.99,
+            1745919
+          ],
+          [
+            99.999,
+            1845247
+          ],
+          [
+            100.0,
+            1861631
+          ]
+        ],
+        "gcCollections": 0,
+        "gcMillis": 0,
+        "p999AcrossRuns": [
+          929791,
+          1522687,
+          2220031
+        ],
+        "p99AcrossRuns": [
+          628223,
+          894463,
+          840703
+        ]
+      }
+    ]
+  },
+  "allocation": {
+    "events": 669973,
+    "contractUpdates": 20387546,
+    "partitionThreadBytes": 104,
+    "bytesPerEvent": 0.0,
+    "sequencerThreadBytes": 6864
+  }
+}
